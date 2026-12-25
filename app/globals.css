@@ -236,13 +236,13 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 /* Narrow: groups stack, and the boxes fill the rows below each paper */
 @container (max-width: 640px) {
-  .board { --k: 1px; display: grid; gap: 1.75rem; height: auto; margin-top: 0.75rem; }
-  .era { display: grid; gap: 0.75rem; min-width: 0; }
-  .cluster { position: relative; left: 0; top: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; width: auto; height: auto; padding: 12px; }
+  .board { --k: 1px; display: grid; gap: 2.75rem; height: auto; margin-top: 0.75rem; }
+  .era { display: grid; gap: 1.5rem; min-width: 0; }
+  .cluster { position: relative; left: 0; top: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; width: auto; height: auto; padding: 14px; }
   .cluster > :not(svg) { position: relative; left: 0; top: 0; flex: 1 1 40%; width: auto; height: 3.5rem; }
 
   /* The year stays at the top while its papers go by */
-  .cluster[data-still] { position: sticky; top: max(0.5rem, env(safe-area-inset-top)); z-index: 3; justify-self: start; padding: 0; animation: none; }
+  .cluster[data-still] { position: sticky; top: max(0.5rem, env(safe-area-inset-top)); z-index: 3; justify-self: start; margin-bottom: -0.375rem; padding: 0; animation: none; }
   .cluster[data-still] .bubble { display: none; }
   .cluster > .year {
     flex: none; align-items: center; height: 2.75rem; padding: 0 1.125rem; border-radius: 99px;

@@ -67,7 +67,7 @@ function Markdown({ text }: { text: string }) {
 function Paper({ paper, index }: { paper: Publication; index: number }) {
   const tile = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
-  // "Kairo: Incremental View…" puts the project name on its own line.
+  // "Gigaflow: Pipeline-Aware…" puts the project name on its own line.
   const [, project, rest] = paper.title.match(/^([^:]+): (.+)$/) ?? [];
   const [before, after] = paper.authors.split("Annus Zulfiqar");
 
