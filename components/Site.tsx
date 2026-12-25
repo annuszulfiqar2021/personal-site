@@ -225,7 +225,7 @@ export default function Site() {
     if (touch && id) requestAnimationFrame(() => papers.current?.scrollIntoView({ behavior: "smooth" }));
   };
 
-  // Hovering an area in the bio brings its papers forward; a tap toggles it.
+  // Hovering an area in the bio fills the knot with its keywords and leaves the papers alone.
   const area = (id: Area, text: string) => (
     <button
       key={id}
@@ -308,7 +308,7 @@ export default function Site() {
                   <h3 className="year" style={place(cell)}>{year}</h3>
                 </Cluster>
                 {publications.map((p, i) => p.year === year && (
-                  <PaperGroup key={p.title} paper={p} index={i} dimmed={focus !== null && p.area !== focus} />
+                  <PaperGroup key={p.title} paper={p} index={i} dimmed={pinned && p.area !== focus} />
                 ))}
               </div>
             ))}
