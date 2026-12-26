@@ -67,9 +67,13 @@ function Markdown({ text }: { text: string }) {
 function Paper({ paper, index }: { paper: Publication; index: number }) {
   const tile = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
-  // "Gigaflow: Pipeline-Aware…" puts the project name on its own line.
-  const [, project, rest] = paper.title.match(/^([^:]+): (.+)$/) ?? [];
   const [before, after] = paper.authors.split("Annus Zulfiqar");
+  const authors = (
+    <p className="authors">
+      {before}<em>Annus Zulfiqar</em>{after}
+      {paper.note && ` ${paper.note}`}
+    </p>
+  );
 
   const morph = (from: HTMLElement, to: HTMLElement, update: () => void) => {
     from.style.viewTransitionName = "sheet";
@@ -119,7 +123,8 @@ function Paper({ paper, index }: { paper: Publication; index: number }) {
     <article ref={tile} className="paper" data-size={paper.layout.row ? "wide" : paper.layout.paper[2] < 330 ? "small" : undefined} style={place(paper.layout.paper)}>
       <div className="headline">
         <p className="tag">{paper.venue.replace(/ 20\d\d/, "")}{paper.toAppear && " (to appear)"}</p>
-        <h3>{project ? <><b>{project}<i>:</i></b> <span>{rest}</span></> : paper.title}</h3>
+        <h3>{paper.title}</h3>
+        {authors}
       </div>
       <div className="figure">
         <Image {...paper.image} alt="" sizes="(max-width: 760px) 80vw, 400px" loading={index < 3 ? "eager" : "lazy"} />
@@ -141,10 +146,7 @@ function Paper({ paper, index }: { paper: Publication; index: number }) {
             {paper.award && <span className="award"><LuAward aria-hidden="true" />{paper.award}</span>}
           </p>
           <h3>{paper.title}</h3>
-          <p className="authors">
-            {before}<strong>Annus Zulfiqar</strong>{after}
-            {paper.note && ` ${paper.note}`}
-          </p>
+          {authors}
           {paper.links.length > 0 && (
             <ul className="links">
               {paper.links.map((l) => <li key={l.href}><a href={l.href}>{l.label}<LuArrowUpRight aria-hidden="true" /></a></li>)}
@@ -242,13 +244,20 @@ export default function Site() {
 
   return (
     <div className="page">
-      <header className="tile profile">
+      <header>
+        <div className="tile profile">
         {agent ? (
           <Markdown text={profileMarkdown} />
         ) : (
           <>
-            <Image className="portrait" src="/images/face.jpg" alt="" width={640} height={640} sizes="112px" loading="eager" />
+            <Image className="portrait" src="/images/face.jpg" alt="" width={640} height={640} sizes="80px" loading="eager" />
             <h1>{name}</h1>
+            <ul className="profile-links">
+              {profileLinks.map(({ label, href }) => {
+                const Icon = icons[label as keyof typeof icons];
+                return <li key={label}><a href={href}><Icon aria-hidden="true" />{label}</a></li>;
+              })}
+            </ul>
             <div className="bio">
               {bio.map((paragraph, i) => (
                 <p key={i}>
@@ -259,19 +268,16 @@ export default function Site() {
                 </p>
               ))}
             </div>
-            <ul className="profile-links">
-              {profileLinks.map(({ label, href }) => {
-                const Icon = icons[label as keyof typeof icons];
-                return <li key={label}><a href={href}><Icon aria-hidden="true" />{label}</a></li>;
-              })}
-            </ul>
           </>
         )}
+        </div>
+        <div className="tile stage">
+          {agent ? <AsciiField area={focus} /> : <MeshField area={focus} />}
+        </div>
       </header>
 
-      <main>
-        <section className="tile stage" ref={papers}>
-          {agent ? <AsciiField area={focus} /> : <MeshField area={focus} />}
+      <main ref={papers}>
+        <div className="bar">
           <h2>Publications</h2>
           <button
             type="button"
@@ -284,7 +290,7 @@ export default function Site() {
             <span className="knob"><LuBot aria-hidden="true" /></span>
             <span>Agent mode<small>{agent ? "On" : "Off"}</small></span>
           </button>
-        </section>
+        </div>
 
         {agent ? (
           <section className="tile markdown">

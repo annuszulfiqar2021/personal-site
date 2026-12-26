@@ -21,6 +21,9 @@ type Word = {
   step: number;
   dir: number;
   size: number;
+  fit: number;
+  rows: number;
+  cols: number;
   from: string;
   to: string;
   start: number[];
@@ -46,10 +49,9 @@ export default function MeshField({ area }: { area: Area | null }) {
     const ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Small screens get a coarser mesh: the characters stay legible and phones stay cool.
-    const small = canvas.clientWidth < 520;
+    const small = canvas.clientWidth < 440 || canvas.clientHeight < 320;
     const STEPS = small ? 160 : 224, SIDES = small ? 16 : 19;
     const CENTRES = centres(STEPS), POINTS = spokes(STEPS, SIDES), FACES = spokes(STEPS, SIDES, 0.5);
-    const text = small ? 0.5 : 0.45;
     const wrap = (i: number) => ((i % STEPS) + STEPS) % STEPS;
     let width = 0, height = 0, ratio = 1, tube = 30;
     let blocked: number[][] = [];
@@ -120,12 +122,37 @@ export default function MeshField({ area }: { area: Area | null }) {
     const apart = (w: { step: number; size: number }, n: number, self: Word) => {
       const mine = spread(w, n);
       return words.every((o) => o === self || !o.start.length
-        || spread(o, o.start.length).every((q) => mine.every((p) => Math.hypot(p.x - q.x, p.y - q.y) > tube * 2.1)));
+        || spread(o, o.cols).every((q) => mine.every((p) => Math.hypot(p.x - q.x, p.y - q.y) > tube * 2.1)));
     };
 
-    // Longer words are set a little smaller, so they fit the curves too.
-    const scaleFor = (n: number) => clamp(13 / n, 0.6, 1);
-    const sized = (step: number, dir: number, n: number) => ({ step, dir, size: r[step] * text * scaleFor(n) });
+    // Long keywords break into two even lines, which lets them be set much larger.
+    const layout = (text: string) => {
+      const t = text.toUpperCase();
+      if (t.length <= 14) return [t];
+      let best = [t];
+      for (let i = 1; i < t.length; i++) {
+        if (t[i] !== " ") continue;
+        const pair = [t.slice(0, i).trim(), t.slice(i).trim()];
+        if (Math.max(pair[0].length, pair[1].length) < Math.max(...best.map((l) => l.length))) best = pair;
+      }
+      return best;
+    };
+    const lines = new Map(keywords.map((k) => [k.text, layout(k.text)]));
+    const shapeOf = (k: Keyword) => {
+      const l = lines.get(k.text)!;
+      return { rows: l.length, cols: Math.max(...l.map((t) => t.length)) };
+    };
+    // Each is set as large as the stretch it sits on allows, as a share of the tube.
+    const FITS = [0.78, 0.7, 0.62, 0.54, 0.47, 0.4];
+    const fitted = (step: number, dir: number, k: Keyword) => {
+      const { rows, cols } = shapeOf(k);
+      for (const fit of FITS) {
+        if (rows > 1 && fit > 0.62) continue;
+        const spot = { step, dir, fit, rows, cols, size: r[step] * fit };
+        if (readable(spot, cols, 0.18, 0.6)) return spot;
+      }
+      return null;
+    };
     // Whichever keyword has been shown least goes first. Themes come round more often.
     const shown = new Map(keywords.map((k, i) => [k.text, i < 4 ? -0.6 : Math.random() * 0.5]));
     const waiting = () => {
@@ -142,15 +169,18 @@ export default function MeshField({ area }: { area: Area | null }) {
     };
 
     const glitch = (w: Word, keyword: Keyword | null, quick = false) => {
-      const next = keyword?.text.toUpperCase() ?? "";
-      const n = Math.max(w.to.trim().length, next.length);
-      const centre = (t: string) => t.padStart(t.length + Math.floor((n - t.length) / 2)).padEnd(n);
-      w.from = centre(w.to.trim());
-      w.to = centre(next);
+      const old = Array.from({ length: w.rows }, (_, i) => w.to.slice(i * w.cols, (i + 1) * w.cols).trim());
+      const next = keyword ? lines.get(keyword.text)! : old.map(() => "");
+      const cols = Math.max(...old.map((t) => t.length), ...next.map((t) => t.length));
+      const n = cols * w.rows;
+      const set = (rows: string[]) => rows.map((t) => t.padStart(t.length + Math.floor((cols - t.length) / 2)).padEnd(cols)).join("");
+      w.from = set(old);
+      w.to = set(next);
+      w.cols = cols;
       w.keyword = keyword;
-      w.start = Array.from({ length: n }, (_, i) => time + (i / n) * (quick ? 0.12 : 0.28) + Math.random() * 0.08);
+      w.start = Array.from({ length: n }, (_, i) => time + ((i % cols) / cols) * (quick ? 0.12 : 0.28) + Math.random() * 0.08);
       w.lock = w.start.map((t) => t + (quick ? 0.12 : 0.22) + Math.random() * (quick ? 0.16 : 0.36));
-      w.until = time + (next ? 6 + Math.random() * 3 : 0.45);
+      w.until = time + (keyword ? 6 + Math.random() * 3 : 0.45);
       w.lost = 0;
     };
 
@@ -158,19 +188,18 @@ export default function MeshField({ area }: { area: Area | null }) {
     // the eye, and as straight as the knot allows.
     const place = (w: Word) => {
       for (const k of waiting().slice(0, 6)) {
-        const n = k.text.length;
-        let best = -1e9, found: { step: number; dir: number; size: number } | null = null;
-        for (let tries = 0; tries < 16; tries++) {
+        let best = -1e9, found: ReturnType<typeof fitted> = null;
+        for (let tries = 0; tries < 22; tries++) {
           const step = Math.floor(Math.random() * STEPS);
-          const spot = sized(step, tx[step] < 0 ? -1 : 1, n);
-          if (!readable(spot, n, n > 20 ? 0.15 : 0.42) || !apart(spot, n, w)) continue;
+          const spot = fitted(step, tx[step] < 0 ? -1 : 1, k);
+          if (!spot || !apart(spot, spot.cols, w)) continue;
           const a = follow(step, -tube * 1.6), b = follow(step, tube * 1.6);
-          const score = (a.tx * b.tx + a.ty * b.ty) * 1.2 - (z[step] / tube) * 0.35 + tx[step] * spot.dir * 0.6;
+          const score = (a.tx * b.tx + a.ty * b.ty) * 1.2 - (z[step] / tube) * 0.35 + tx[step] * spot.dir * 0.6 + spot.fit * 5;
           if (score > best) { best = score; found = spot; }
         }
         if (!found) continue;
         count(k);
-        Object.assign(w, found, { from: "", to: "", turns: 2 });
+        Object.assign(w, found, { from: "", to: "", cols: 0, turns: 2 });
         glitch(w, k);
         return true;
       }
@@ -179,18 +208,18 @@ export default function MeshField({ area }: { area: Area | null }) {
 
     const advance = (dt: number) => {
       const target = small ? 3 : 4;
-      if (words.length < target) words.push({ keyword: null, step: 0, dir: 1, size: 16, from: "", to: "", start: [], lock: [], until: time + words.length * 0.25, turns: 0, lost: 0 });
+      if (words.length < target) words.push({ keyword: null, step: 0, dir: 1, size: 16, fit: 0.5, rows: 1, cols: 0, from: "", to: "", start: [], lock: [], until: time + words.length * 0.25, turns: 0, lost: 0 });
       for (const w of words) {
         if (w.keyword) {
-          w.size += (r[w.step] * text * scaleFor(w.keyword.text.length) - w.size) * Math.min(1, dt * 7);
-          w.lost = readable(w, w.keyword.text.length, 0.05, 0.42) ? 0 : w.lost + dt;
+          w.size += (r[w.step] * w.fit - w.size) * Math.min(1, dt * 7);
+          w.lost = readable(w, w.cols, 0.05, 0.42) ? 0 : w.lost + dt;
           if (w.lost > 0.08) { glitch(w, null, true); continue; }
         }
         if (time < w.until) continue;
         if (!w.keyword) { w.start = []; if (!place(w)) w.until = time + 0.12; continue; }
         const next = --w.turns > 0 ? draw((k) => {
-          const fit = sized(w.step, w.dir, k.text.length);
-          return readable(fit, k.text.length, 0.38) && apart(fit, k.text.length, w);
+          const spot = shapeOf(k).rows === w.rows ? fitted(w.step, w.dir, k) : null;
+          return spot && spot.fit > 0.45 && apart(spot, spot.cols, w) ? ((w.fit = spot.fit), true) : false;
         }) : null;
         glitch(w, next);
       }
@@ -209,8 +238,15 @@ export default function MeshField({ area }: { area: Area | null }) {
       };
       for (const w of words) {
         const n = w.start.length;
+        // How sharply the tube turns under the word, to space the inner and outer lines evenly.
+        const reach = (w.cols * pace(w)) / 2, a = follow(w.step, -reach), b = follow(w.step, reach);
+        const bend = w.rows > 1 ? Math.atan2(a.tx * b.ty - a.ty * b.tx, a.tx * b.tx + a.ty * b.ty) / (2 * reach) : 0;
         for (let i = 0; i < n; i++) {
-          const p = follow(w.step, w.dir * (i - (n - 1) / 2) * pace(w));
+          // Two-line keywords sit either side of the tube's middle.
+          const off = (Math.floor(i / w.cols) - (w.rows - 1) / 2) * w.size * 1.1 * w.dir;
+          const p = follow(w.step, (w.dir * ((i % w.cols) - (w.cols - 1) / 2) * pace(w)) / clamp(1 - bend * off, 0.72, 1.25));
+          p.x -= p.ty * off;
+          p.y += p.tx * off;
           const seed = w.step * 31 + i * 7.3;
           const dx = p.x - pointer.x, dy = p.y - pointer.y;
           const touched = Math.exp(-(dx * dx + dy * dy) / 3600) * pointer.near > 0.3 + noise(seed + Math.floor(time * 7)) * 0.6;
@@ -312,8 +348,8 @@ export default function MeshField({ area }: { area: Area | null }) {
       if (still) settle();
       else for (const w of words) if (w.keyword && chosen.current && !w.keyword.areas.includes(chosen.current)) {
         glitch(w, draw((k) => {
-          const fit = sized(w.step, w.dir, k.text.length);
-          return readable(fit, k.text.length, 0.38) && apart(fit, k.text.length, w);
+          const spot = shapeOf(k).rows === w.rows ? fitted(w.step, w.dir, k) : null;
+          return spot && spot.fit > 0.45 && apart(spot, spot.cols, w) ? ((w.fit = spot.fit), true) : false;
         }), true);
       }
     };

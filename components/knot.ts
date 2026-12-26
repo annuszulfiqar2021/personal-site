@@ -46,7 +46,9 @@ export const bulge = (along: number, time: number) => {
   return 0.9 + 0.21 * Math.exp(-((d / 0.11) ** 2));
 };
 
-export const knotUnit = (width: number, height: number) => Math.min(height * 0.312, width * 0.26);
+// Turning, the knot is never more than 3.6 units tall, so this always shows all of it
+// with a little room.
+export const knotUnit = (width: number, height: number) => Math.min(height * 0.262, width * 0.26);
 
 // Holding the knot. Dragging rolls it about its centre under the pointer, in screen space,
 // so it always follows the hand; letting go leaves it coasting. Both modes share this.
@@ -99,7 +101,7 @@ export const view = (time: number, tiltX: number, tiltY: number, scroll: number,
   const tilt = 0.4 + Math.sin(time * 0.31) * 0.3 + tiltY * 0.5 + scroll * 0.0008;
   const yaw = Math.sin(time * 0.23 + 1) * 0.3 + tiltX * 0.55;
   const cs = Math.cos(spin), ss = Math.sin(spin), ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(yaw), sy = Math.sin(yaw);
-  const cx = width / 2 + room * (0.12 + 0.42 * Math.sin(time * 0.13 + 4.6)), mid = height * (width < 520 ? 0.47 : 0.5);
+  const cx = width / 2 + room * (0.12 + 0.42 * Math.sin(time * 0.13 + 4.6)), mid = height * 0.5;
   const turn = ([x, y, z]: Vec): Vec => {
     const x1 = x * cs - y * ss, y1 = x * ss + y * cs;
     const y2 = y1 * ct - z * st, z2 = y1 * st + z * ct;
