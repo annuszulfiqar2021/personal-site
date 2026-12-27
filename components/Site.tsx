@@ -120,7 +120,7 @@ function Paper({ paper, index }: { paper: Publication; index: number }) {
   };
 
   return (
-    <article ref={tile} className="paper" data-size={paper.layout.row ? "wide" : paper.layout.paper[2] < 330 ? "small" : undefined} style={place(paper.layout.paper)}>
+    <article ref={tile} className="paper" data-size={paper.layout.row ? "wide" : paper.layout.paper[2] < 330 ? "small" : undefined} style={{ ...place(paper.layout.paper), "--figure": paper.layout.row } as CSSProperties}>
       <div className="headline">
         <p className="tag">{paper.venue.replace(/ 20\d\d/, "")}{paper.toAppear && " (to appear)"}</p>
         <h3>{paper.title}</h3>

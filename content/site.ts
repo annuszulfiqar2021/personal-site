@@ -25,8 +25,8 @@ export type Publication = {
   // 944 wide. Leave 12 between boxes of one paper and 44 between papers,
   // and make every step in a group's outline at least 92.
   // Links follow in order, then the award. Media coverage shares one box.
-  // `row` sets the figure beside the title.
-  layout: { row?: boolean; paper: Cell; links: Cell[]; award?: Cell; media?: Cell };
+  // `row` sets the figure beside the title, at the width it gives.
+  layout: { row?: number; paper: Cell; links: Cell[]; award?: Cell; media?: Cell };
 };
 
 export const name = "Annus Zulfiqar";
@@ -65,10 +65,11 @@ const papers = "https://annuszulfiqar2021.github.io/papers";
 // Year pieces on the same board. Each opens a section that is a full rectangle,
 // so a new year can be added by shifting the ones below it.
 export const years: { year: number; cell: Cell }[] = [
-  { year: 2027, cell: [14, 14, 154, 220] },
-  { year: 2026, cell: [14, 518, 154, 236] },
-  { year: 2025, cell: [14, 1180, 154, 160] },
-  { year: 2023, cell: [14, 2190, 154, 160] },
+  { year: 2027, cell: [14, 14, 154, 160] },
+  { year: 2026, cell: [14, 518, 154, 160] },
+  { year: 2025, cell: [14, 1457, 154, 160] },
+  { year: 2024, cell: [14, 2467, 154, 160] },
+  { year: 2023, cell: [14, 2805, 154, 160] },
 ];
 
 export const publications: Publication[] = [
@@ -77,7 +78,7 @@ export const publications: Publication[] = [
     venue: "NSDI 2027",
     toAppear: true,
     year: 2027,
-    layout: { paper: [212, 14, 384, 460], links: [[14, 278, 186, 196]] },
+    layout: { paper: [212, 14, 384, 460], links: [[14, 218, 186, 256]] },
     title: "Incremental Cache Eviction for Modern vSwitches",
     authors: "Annus Zulfiqar, Ben Pfaff, Gianni Antichi, and Muhammad Shahbaz",
     keywords: ["vSwitch cache eviction", "Incremental view maintenance", "DBSP", "Incremental circuits", "Cache as a materialized view", "Time-to-eviction", "Early-exit gates"],
@@ -100,7 +101,7 @@ export const publications: Publication[] = [
     area: "cloud",
     venue: "PhD Dissertation",
     year: 2026,
-    layout: { row: true, paper: [212, 518, 566, 236], links: [[790, 518, 140, 158], [790, 688, 140, 158]] },
+    layout: { row: 228, paper: [212, 518, 566, 252], links: [[790, 518, 140, 166], [790, 696, 140, 166]] },
     title: "Rearchitecting the End Host Network for the Terabit Per Second Era",
     authors: "Annus Zulfiqar",
     keywords: ["Terabit-per-second vSwitches", "SmartNIC-native caching", "Multi-table SmartNIC cache", "Sub-traversal caching", "Pipeline-aware locality", "Incremental cache eviction", "vSwitch fast path", "vSwitch update path"],
@@ -114,7 +115,7 @@ export const publications: Publication[] = [
     area: "ml-for-systems",
     venue: "NSDI 2026",
     year: 2026,
-    layout: { paper: [180, 798, 566, 338], links: [[14, 798, 154, 163], [14, 973, 154, 163], [758, 890, 172, 117], [758, 1019, 172, 117]] },
+    layout: { paper: [180, 814, 566, 338], links: [[14, 722, 154, 209], [14, 943, 154, 209], [758, 906, 172, 117], [758, 1035, 172, 117]] },
     title: "SpliDT: Partitioned Decision Trees for Scalable Stateful Inference at Line Rate",
     authors: "Murayyiam Parvez*, Annus Zulfiqar*, Roman Beltiukov, Shir Landau-Feibish, Walter Willinger, Arpit Gupta, Muhammad Shahbaz",
     note: "(*co-primary author)",
@@ -129,9 +130,23 @@ export const publications: Publication[] = [
   },
   {
     area: "systems-for-ml",
+    venue: "SIGCOMM NAIC 2026",
+    year: 2026,
+    layout: { row: 360, paper: [14, 1196, 718, 217], links: [[744, 1196, 186, 102], [744, 1310, 186, 103]] },
+    title: "Towards Network-Efficient Cross-Regional Inference via Learned Activation Compression",
+    authors: "Regan McDonald, Marilyn Rego, Ertza Warraich, Annus Zulfiqar, and Muhammad Shahbaz",
+    keywords: ["Learned activation compression", "Cross-regional inference"],
+    image: { src: "/images/naic.png", width: 1800, height: 885 },
+    links: [
+      { label: "Paper", href: "https://dl.acm.org/doi/10.1145/3789240.3828744" },
+      { label: "Slides", href: `${papers}/sigcomm-2026-feather-slides.pdf` },
+    ],
+  },
+  {
+    area: "systems-for-ml",
     venue: "arXiv 2025",
     year: 2025,
-    layout: { paper: [624, 1180, 306, 310], links: [[624, 1502, 104, 84]] },
+    layout: { paper: [624, 1457, 306, 310], links: [[624, 1779, 104, 84]] },
     title: "OptiNIC: A Resilient and Tail-Optimal RDMA NIC for Distributed ML Workloads",
     authors: "Ertza Warraich, Ali Imran, Annus Zulfiqar, Shay Vargaftik, Sonia Fahmy, Muhammad Shahbaz",
     keywords: ["Tail-optimal RDMA", "Best-effort RDMA transport", "Bounded completion", "NIC fault resilience"],
@@ -142,7 +157,7 @@ export const publications: Publication[] = [
     area: "systems-for-ml",
     venue: "IEEE CAL 2025",
     year: 2025,
-    layout: { paper: [624, 1630, 306, 292], links: [[624, 1934, 150, 84]], award: [772, 1534, 158, 84] },
+    layout: { paper: [624, 1907, 306, 292], links: [[624, 2211, 150, 84]], award: [772, 1811, 158, 84] },
     title: "Reimagining RDMA Through the Lens of ML",
     authors: "Ertza Warraich, Ali Imran, Annus Zulfiqar, Shay Vargaftik, Sonia Fahmy, and Muhammad Shahbaz",
     award: "Broadcom Research Award",
@@ -155,9 +170,9 @@ export const publications: Publication[] = [
     venue: "ASPLOS 2025",
     year: 2025,
     layout: {
-      paper: [212, 1180, 368, 508],
-      links: [[14, 1384, 186, 146], [818, 1966, 112, 180], [14, 1700, 277, 222], [303, 1700, 277, 222], [14, 1542, 186, 146], [592, 2062, 214, 84]],
-      media: [14, 1934, 566, 212],
+      paper: [212, 1457, 368, 508],
+      links: [[14, 1661, 186, 146], [818, 2243, 112, 180], [14, 1977, 277, 222], [303, 1977, 277, 222], [14, 1819, 186, 146], [592, 2339, 214, 84]],
+      media: [14, 2211, 566, 212],
     },
     title: "Gigaflow: Pipeline-Aware Sub-Traversal Caching for Modern SmartNICs",
     authors: "Annus Zulfiqar, Ali Imran, Venkat Kunaparaju, Ben Pfaff, Gianni Antichi, Muhammad Shahbaz",
@@ -181,9 +196,23 @@ export const publications: Publication[] = [
   },
   {
     area: "cloud",
+    venue: "Hot Chips 2024",
+    year: 2024,
+    layout: { row: 350, paper: [212, 2467, 718, 192], links: [[14, 2671, 452, 90], [478, 2671, 452, 90]] },
+    title: "A Smart Cache for a SmartNIC! – Scaling End-host Networking to 400Gbps & Beyond",
+    authors: "Annus Zulfiqar, Ali Imran, Venkat Kunaparaju, Ben Pfaff, Gianni Antichi, and Muhammad Shahbaz",
+    keywords: ["SmartNIC cache", "Multi-table hardware cache"],
+    image: { src: "/images/hotchips.png", width: 1687, height: 732 },
+    links: [
+      { label: "Poster", href: "https://ieeexplore.ieee.org/abstract/document/10664881" },
+      { label: "Extended Abstract", href: `${papers}/gigaflow-hotchips.pdf` },
+    ],
+  },
+  {
+    area: "cloud",
     venue: "SIGCOMM CCR 2023",
     year: 2023,
-    layout: { paper: [212, 2190, 308, 305], links: [[14, 2394, 186, 101]] },
+    layout: { paper: [212, 2805, 308, 305], links: [[14, 3009, 186, 101]] },
     title: "The Slow Path Needs An Accelerator Too!",
     authors: "Annus Zulfiqar, Ben Pfaff, William Tu, Gianni Antichi, Muhammad Shahbaz",
     keywords: ["Slow path acceleration", "Domain-specific architectures", "Match-compute abstraction"],
@@ -194,7 +223,7 @@ export const publications: Publication[] = [
     area: "ml-for-systems",
     venue: "ASPLOS 2023",
     year: 2023,
-    layout: { paper: [564, 2190, 366, 407], links: [[14, 2539, 263, 154], [289, 2539, 263, 154]], award: [564, 2609, 366, 84] },
+    layout: { paper: [564, 2805, 366, 407], links: [[14, 3154, 263, 154], [289, 3154, 263, 154]], award: [564, 3224, 366, 84] },
     title: "Homunculus: Auto-Generating Efficient Data-Plane ML Pipelines for Datacenter Networks",
     authors: "Tushar Swamy, Annus Zulfiqar, Luigi Nardi, Muhammad Shahbaz, Kunle Olukotun",
     award: "Distinguished Artifact Award",
